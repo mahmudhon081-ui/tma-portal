@@ -1,0 +1,575 @@
+<!-- ... existing code ... -->
+                    <!-- Профиль пользователя -->
+                    <div class="flex items-center gap-2 bg-[#141418] border border-[#26262E] rounded-xl px-2.5 py-1.5">
+                        <button type="button" onclick="openProfileModal()" title="Открыть профиль и управление сохранениями" class="flex items-center gap-2 text-left hover:opacity-90 transition-opacity">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-xs font-bold text-emerald-400 flex items-center justify-center" id="user-initial">A</div>
+                            <div class="hidden sm:block">
+                                <div id="user-display-name" class="text-xs font-semibold text-white leading-none">User</div>
+                                <div id="user-display-role" class="text-[10px] text-zinc-500 mt-0.5">Участник</div>
+                            </div>
+                        </button>
+                        <button type="button" id="dev-mode-badge" onclick="openModal('modal-dev')" title="Открыть панель разработчика ТМА" class="hidden px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-300 hover:bg-amber-500/25 transition-all">
+                            DEV
+                        </button>
+                        <button onclick="logout()" title="Сменить аккаунт / Выйти" class="text-zinc-500 hover:text-red-400 transition-colors ml-1 pl-1.5 border-l border-[#26262E]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+<!-- ... existing code ... -->
+                    <div class="w-full md:w-72">
+                        <input type="text" id="search-input" oninput="handleCatalogSearchInput(this.value)" placeholder="Поиск игры или фильма..." class="w-full px-4 py-2 rounded-xl bg-[#141418] border border-[#26262E] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <!-- Подфильтр по мощности ПК -->
+<!-- ... existing code ... -->
+                    <button type="button" onclick="openModal('modal-copyright')" class="text-emerald-400 hover:underline font-medium">
+                        Правовая защита и © ТМА
+                    </button>
+                    <button type="button" id="secret-dev-trigger" onclick="handleSecretDevTap()" title="Системный узел ТМА" class="font-mono text-zinc-600 hover:text-zinc-400 transition-colors cursor-pointer">
+                        ID: TMA-COPYRIGHT-2026
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+<!-- ... existing code ... -->
+    <!-- =====================================================================
+         МОДАЛЬНОЕ ОКНО: СОЗДАНИЕ КАНАЛА НА PHOTOTUBE
+         ===================================================================== -->
+    <div id="modal-channel" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#141418] border border-[#26262E] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[#26262E] pb-3">
+                <h3 class="text-base font-bold text-white">Открыть фото-канал</h3>
+                <button onclick="closeModal('modal-channel')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+            </div>
+            <form onsubmit="createPhotoChannel(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Название фото-канала</label>
+                    <input type="text" id="new-channel-name" required placeholder="Например: Night Shot Studio" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Основная тематика</label>
+                    <select id="new-channel-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-sm focus:outline-none focus:border-emerald-500">
+                        <option value="Киберпанк">Киберпанк</option>
+                        <option value="Игры">Игры</option>
+                        <option value="Кино">Кино</option>
+                        <option value="Природа">Природа</option>
+                        <option value="Арт">Арт</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+                    Создать и сохранить канал
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         МОДАЛЬНОЕ ОКНО: ПРОСМОТР ФОТО, ЛАЙКИ, ПОДПИСКИ И КОММЕНТАРИИ
+         ===================================================================== -->
+    <div id="modal-viewer" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#141418] border border-[#26262E] rounded-2xl max-w-4xl w-full p-5 sm:p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-[#26262E] pb-3">
+                <div class="flex items-center gap-2">
+                    <span id="viewer-cat" class="text-xs font-mono text-emerald-400">КАТЕГОРИЯ</span>
+                    <span class="text-zinc-600">•</span>
+                    <h3 id="viewer-title" class="text-base font-bold text-white">Заголовок снимка</h3>
+                </div>
+                <button onclick="closeModal('modal-viewer')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-black rounded-xl overflow-hidden border border-[#26262E]">
+                    <img id="viewer-image" src="" alt="" class="w-full max-h-[420px] object-contain mx-auto">
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                    <div id="viewer-meta" class="text-xs text-zinc-400">Канал • Просмотры</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="likeFromViewer()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+                            ♥ Лайк (<span id="viewer-likes">0</span>)
+                        </button>
+                        <button type="button" id="viewer-sub-btn" onclick="toggleSubscribeFromViewer()" class="px-3.5 py-2 rounded-xl bg-[#1C1C22] hover:bg-zinc-800 text-white border border-[#26262E] font-semibold text-xs">
+                            + Подписаться
+                        </button>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t border-[#26262E]">
+                        <div class="text-xs font-mono text-zinc-400 uppercase">Комментарии (<span id="viewer-comments-count">0</span>)</div>
+                        <div id="viewer-comments-list" class="bg-[#0B0B0D] border border-[#26262E] rounded-xl p-3 max-h-40 overflow-y-auto text-xs space-y-2"></div>
+                        <form onsubmit="addPhotoComment(event)" class="flex gap-2">
+                            <input type="text" id="viewer-comment-input" required placeholder="Написать комментарий..." class="flex-1 px-3 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-xs">
+                                Отправить
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         МОДАЛЬНОЕ ОКНО: ПРОФИЛЬ И РЕЗЕРВНОЕ КОПИРОВАНИЕ СЕЙВОВ
+         ===================================================================== -->
+    <div id="modal-profile" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#141418] border border-[#26262E] rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-[#26262E] pb-3">
+                <h3 class="text-base font-bold text-white">Профиль и сохранения ТМА</h3>
+                <button onclick="closeModal('modal-profile')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <div class="flex items-center gap-3.5 bg-[#0B0B0D] border border-[#26262E] rounded-xl p-4">
+                <div id="prof-avatar" class="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-bold text-lg flex items-center justify-center">U</div>
+                <div>
+                    <div id="prof-username" class="text-base font-bold text-white">User</div>
+                    <div id="prof-role" class="text-xs text-zinc-400">Роль</div>
+                    <div id="prof-last-saved" class="text-[11px] font-mono text-emerald-400 mt-0.5">Последнее сохранение: только что</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="bg-[#0B0B0D] border border-[#26262E] rounded-xl p-3">
+                    <div id="prof-stat-chess" class="text-xs font-bold font-mono text-white">0 / 0 / 0</div>
+                    <div class="text-[10px] text-zinc-500 mt-0.5">Шахматы (В/Н/П)</div>
+                </div>
+                <div class="bg-[#0B0B0D] border border-[#26262E] rounded-xl p-3">
+                    <div id="prof-stat-posts" class="text-xs font-bold font-mono text-emerald-400">0</div>
+                    <div class="text-[10px] text-zinc-500 mt-0.5">Своих фото</div>
+                </div>
+                <div class="bg-[#0B0B0D] border border-[#26262E] rounded-xl p-3">
+                    <div id="prof-stat-likes" class="text-xs font-bold font-mono text-white">0</div>
+                    <div class="text-[10px] text-zinc-500 mt-0.5">Лайков</div>
+                </div>
+                <div class="bg-[#0B0B0D] border border-[#26262E] rounded-xl p-3">
+                    <div id="prof-stat-pb" class="text-xs font-bold font-mono text-amber-400">Нет</div>
+                    <div class="text-[10px] text-zinc-500 mt-0.5">PIXEL BATTLE</div>
+                </div>
+                <div class="bg-[#0B0B0D] border border-[#26262E] rounded-xl p-3">
+                    <div id="prof-stat-subs" class="text-xs font-bold font-mono text-white">0</div>
+                    <div class="text-[10px] text-zinc-500 mt-0.5">Подписок</div>
+                </div>
+                <div class="bg-[#0B0B0D] border border-[#26262E] rounded-xl p-3">
+                    <div id="prof-stat-shares" class="text-xs font-bold font-mono text-emerald-400">0</div>
+                    <div class="text-[10px] text-zinc-500 mt-0.5">Отправок/пересылок</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="exportSaveFile()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-xs">
+                    ↓ Скачать сейв (.json)
+                </button>
+                <label class="py-2.5 px-3 rounded-xl bg-[#1C1C22] hover:bg-zinc-800 text-white border border-[#26262E] font-semibold text-xs text-center cursor-pointer">
+                    ↑ Загрузить сейв (.json)
+                    <input type="file" accept=".json,application/json" onchange="importSaveFile(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         МОДАЛЬНОЕ ОКНО: СКРЫТАЯ ПАНЕЛЬ РАЗРАБОТЧИКА ТМА (DEV CONSOLE)
+         ===================================================================== -->
+    <div id="modal-dev" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-[#141418] border border-amber-500/40 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl my-auto">
+            <div class="flex items-center justify-between border-b border-[#26262E] pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-xs font-bold">DEV CONSOLE</span>
+                    <h3 class="text-base font-bold text-white">Скрытый пункт разработчика ТМА</h3>
+                </div>
+                <button onclick="closeModal('modal-dev')" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 p-1 bg-[#0B0B0D] rounded-xl border border-[#26262E]">
+                <button type="button" id="dev-tab-catalog" onclick="switchDevTab('catalog')" class="py-2 rounded-lg text-xs font-semibold bg-white text-black">Игра / Фильм</button>
+                <button type="button" id="dev-tab-video" onclick="switchDevTab('video')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white">Видео в ленту</button>
+                <button type="button" id="dev-tab-photo" onclick="switchDevTab('photo')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white">Фото в PhotoTube</button>
+            </div>
+
+            <!-- Добавление новой игры или фильма -->
+            <form id="dev-form-catalog" onsubmit="devAddCatalogItem(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Название игры или фильма</label>
+                        <input type="text" id="dev-cat-title" required placeholder="Например: Stalker 2 или Аватар" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Жанр / Краткий подзаголовок</label>
+                        <input type="text" id="dev-cat-genre" required placeholder="Например: Шутер • Выживание" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Раздел каталога</label>
+                        <select id="dev-cat-type" onchange="syncDevTierVisibility()" class="w-full px-3 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                            <option value="pc">Игра для ПК</option>
+                            <option value="mobile">Игра для телефона</option>
+                            <option value="movies">Фильм</option>
+                        </select>
+                    </div>
+                    <div id="dev-pc-tier-wrap">
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Уровень ПК</label>
+                        <select id="dev-cat-tier" class="w-full px-3 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                            <option value="low">Слабый ПК</option>
+                            <option value="mid" selected>Средний ПК</option>
+                            <option value="high">Мощный ПК</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Рейтинг (0–10)</label>
+                        <input type="text" id="dev-cat-rating" value="9.3" class="w-full px-3 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Ссылка на обложку (необязательно)</label>
+                        <input type="url" id="dev-cat-image" placeholder="https://... (если пусто — соберется арт)" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Требования / Формат</label>
+                        <input type="text" id="dev-cat-specs" placeholder="Например: Средний ПК: GTX 1660, 16 GB RAM" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Описание</label>
+                    <textarea id="dev-cat-desc" rows="2" required placeholder="Короткое описание игры или фильма..." class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+                    + Добавить в каталог ТМА
+                </button>
+            </form>
+
+            <!-- Добавление видео в раздел «Видео» -->
+            <form id="dev-form-video" onsubmit="devAddVideoItem(event)" class="hidden space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Название видео</label>
+                        <input type="text" id="dev-vid-title" required placeholder="Например: Гайд по PIXEL BATTLE" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Канал автора</label>
+                        <input type="text" id="dev-vid-channel" required value="TMA Studios" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Рубрика</label>
+                        <input type="text" id="dev-vid-cat" required value="Экшен / Обзор" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Длительность</label>
+                        <input type="text" id="dev-vid-dur" required value="02:15" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Описание ролика</label>
+                    <textarea id="dev-vid-desc" rows="2" required placeholder="О чем этот видеоролик..." class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+                    + Опубликовать видео в ТМА
+                </button>
+            </form>
+
+            <!-- Добавление фото в PhotoTube от имени разработчика -->
+            <form id="dev-form-photo" onsubmit="devAddPhotoItem(event)" class="hidden space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Заголовок фото</label>
+                        <input type="text" id="dev-pt-title" required placeholder="Например: Неоновый переулок" class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-400 mb-1">Категория</label>
+                        <select id="dev-pt-cat" class="w-full px-3 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                            <option value="Киберпанк">Киберпанк</option>
+                            <option value="Игры">Игры</option>
+                            <option value="Кино">Кино</option>
+                            <option value="Природа">Природа</option>
+                            <option value="Арт">Арт</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1">Ссылка на фото (или оставьте пустой для генерации арта)</label>
+                    <input type="url" id="dev-pt-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-[#0B0B0D] border border-[#26262E] text-white text-xs focus:outline-none focus:border-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs">
+                    + Добавить фото в PhotoTube
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT ЛОГИКА
+         ===================================================================== -->
+    <script>
+// ... existing code ...
+        function createFreshProgress() {
+            return {
+                reminderSet: false,
+                catalogCategory: 'all',
+                catalogPcTier: 'all',
+                musicVolume: 40,
+                musicTrack: 'piano',
+                userPhotoChannel: null,
+                userPosts: [],
+                devCatalogItems: [],
+                devVideos: [],
+                devUnlocked: false,
+                likedPostIds: [],
+                subscribedChannels: ['TMA Studios'],
+                photoComments: {},
+                sharedItemsCount: 0,
+                aiUnreadCount: 2,
+                aiMessages: [],
+                interestWeights: {
+                    'Киберпанк': 5,
+                    'Игры': 4,
+                    'Кино': 3,
+                    'Природа': 3,
+                    'Арт': 4
+                },
+                chess: {
+                    board: null,
+                    turn: 'w',
+                    mode: 'ai_novice',
+                    moveHistory: [],
+                    stats: { wins: 0, draws: 0, losses: 0 }
+                }
+            };
+        }
+
+        // Автоматическое сохранение всего состояния текущего аккаунта
+        function persistAccountProgress() {
+            if (!currentAccount) return;
+            const db = getAccountsDB();
+            const key = currentAccount.username.toLowerCase();
+
+            const userCreatedPosts = ptPosts.filter(p => p.isUserPost);
+            const likedIds = ptPosts.filter(p => p.liked).map(p => p.id);
+
+            currentAccount.progress = {
+                reminderSet,
+                catalogCategory: currentCat,
+                catalogPcTier: currentPcTier,
+                musicVolume: parseInt(document.getElementById('music-volume')?.value || '40', 10),
+                musicTrack: document.getElementById('music-track-select')?.value || 'piano',
+                userPhotoChannel,
+                userPosts: userCreatedPosts,
+                devCatalogItems: [...devCatalogItems],
+                devVideos: [...devVideos],
+                devUnlocked: !!devModeUnlocked,
+                likedPostIds: likedIds,
+                subscribedChannels: [...subscribedChannels],
+                photoComments: { ...photoComments },
+                sharedItemsCount,
+                aiUnreadCount,
+                aiMessages: [...aiMessages],
+                interestWeights: { ...userInterestWeights },
+                chess: {
+                    board: chessBoard ? chessBoard.map(r => [...r]) : null,
+                    turn: chessTurn,
+                    mode: chessMode,
+                    moveHistory: [...moveHistory],
+                    stats: { ...chessStats }
+                },
+                savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (db[key]) {
+                db[key].progress = currentAccount.progress;
+                saveAccountsDB(db);
+            }
+        }
+
+        function unlockDeveloperMode(openAfter = true) {
+            devModeUnlocked = true;
+            applyDevUnlockedUI(false);
+            persistAccountProgress();
+            if (openAfter) {
+                showToast('Скрытый режим разработчика ТМА активирован', 'success');
+                openModal('modal-dev');
+            }
+        }
+
+        function applyDevUnlockedUI(skipSave = true) {
+            const badge = document.getElementById('dev-mode-badge');
+            if (badge) {
+                if (devModeUnlocked) badge.classList.remove('hidden');
+                else badge.classList.add('hidden');
+            }
+            if (!skipSave) persistAccountProgress();
+        }
+
+        function switchDevTab(tab) {
+            ['catalog', 'video', 'photo'].forEach(t => {
+                const btn = document.getElementById(`dev-tab-${t}`);
+                const form = document.getElementById(`dev-form-${t}`);
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'py-2 rounded-lg text-xs font-semibold bg-white text-black'
+                        : 'py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white';
+                }
+                if (form) {
+                    if (t === tab) form.classList.remove('hidden');
+                    else form.classList.add('hidden');
+                }
+            });
+            if (tab === 'catalog') syncDevTierVisibility();
+        }
+
+        function syncDevTierVisibility() {
+            const type = document.getElementById('dev-cat-type')?.value;
+            const wrap = document.getElementById('dev-pc-tier-wrap');
+            if (!wrap) return;
+            if (type === 'pc') wrap.classList.remove('hidden');
+            else wrap.classList.add('hidden');
+        }
+
+        function devAddCatalogItem(e) {
+            e.preventDefault();
+            const title = document.getElementById('dev-cat-title').value.trim();
+            const genre = document.getElementById('dev-cat-genre').value.trim();
+            const category = document.getElementById('dev-cat-type').value;
+            const pcTier = category === 'pc' ? document.getElementById('dev-cat-tier').value : 'all';
+            const rating = (document.getElementById('dev-cat-rating').value.trim() || '9.0').slice(0, 4);
+            const customImg = document.getElementById('dev-cat-image').value.trim();
+            const customSpecs = document.getElementById('dev-cat-specs').value.trim();
+            const description = document.getElementById('dev-cat-desc').value.trim();
+            if (!title || !genre || !description) return;
+
+            const tierLabels = { low: 'Слабый ПК', mid: 'Средний ПК', high: 'Мощный ПК' };
+            const badge = category === 'pc'
+                ? `ПК • ${tierLabels[pcTier]}`
+                : category === 'mobile'
+                ? 'Телефон • Android / iOS'
+                : 'Фильм • ТМА';
+
+            const defaultSpecs = category === 'pc'
+                ? `${tierLabels[pcTier]}: Рекомендованная конфигурация ТМА`
+                : category === 'mobile'
+                ? 'Смартфон: Android / iOS • Оптимизировано'
+                : 'Формат: Full HD / 4K • Коллекция ТМА';
+
+            const themeMap = { pc: 'cyber', mobile: 'brawl', movies: 'interstellar' };
+            const newItem = {
+                id: 'dev-cat-' + Date.now(),
+                title,
+                genre,
+                category,
+                pcTier,
+                rating,
+                badge,
+                theme: themeMap[category] || 'cyber',
+                specs: customSpecs || defaultSpecs,
+                description,
+                image: customImg || buildCustomCoverArt(title, badge, themeMap[category] || 'cyber')
+            };
+
+            devCatalogItems.unshift(newItem);
+            renderCatalog();
+            persistAccountProgress();
+            e.target.reset();
+            closeModal('modal-dev');
+            switchTab('catalog');
+            showToast(`«${title}» добавлен в каталог ТМА`, 'success');
+        }
+
+        function devAddVideoItem(e) {
+            e.preventDefault();
+            const title = document.getElementById('dev-vid-title').value.trim();
+            const channel = document.getElementById('dev-vid-channel').value.trim() || 'TMA Studios';
+            const category = document.getElementById('dev-vid-cat').value.trim() || 'Видео ТМА';
+            const duration = document.getElementById('dev-vid-dur').value.trim() || '02:00';
+            const desc = document.getElementById('dev-vid-desc').value.trim();
+            if (!title || !desc) return;
+
+            const newVid = {
+                id: 'dev-vid-' + Date.now(),
+                title,
+                channel,
+                category,
+                duration,
+                views: '1',
+                accent: '#10B981',
+                desc
+            };
+
+            devVideos.unshift(newVid);
+            currentActiveVideo = newVid;
+            renderVideosSection();
+            persistAccountProgress();
+            e.target.reset();
+            closeModal('modal-dev');
+            switchTab('videos');
+            showToast(`Видео «${title}» добавлено в раздел «Видео»`, 'success');
+        }
+
+        function devAddPhotoItem(e) {
+            e.preventDefault();
+            const title = document.getElementById('dev-pt-title').value.trim();
+            const category = document.getElementById('dev-pt-cat').value;
+            const url = document.getElementById('dev-pt-url').value.trim();
+            if (!title) return;
+
+            const newPost = {
+                id: 'dev-p-' + Date.now(),
+                title,
+                channel: userPhotoChannel ? userPhotoChannel.name : 'TMA Studio',
+                category,
+                views: '1',
+                likes: 1,
+                liked: true,
+                isUserPost: true,
+                image: url || buildFallbackCover(title, category)
+            };
+
+            ptPosts.unshift(newPost);
+            renderPhotoTube();
+            persistAccountProgress();
+            e.target.reset();
+            closeModal('modal-dev');
+            switchTab('phototube');
+            showToast(`Фото «${title}» опубликовано в PhotoTube`, 'success');
+        }
+
+        let currentActiveVideo = BASE_VIDEOS_DATA[0];
+        let videoPlaying = false;
+        let videoMuted = false;
+        let videoProgress = 0;
+        let videoTimer = null;
+        let isForwardedView = false;
+
+        function renderVideosSection() {
+            const grid = document.getElementById('videos-grid');
+            if (!grid) return;
+            const allVideos = getAllVideos();
+            if (!allVideos.some(v => v.id === currentActiveVideo?.id)) {
+                currentActiveVideo = allVideos[0];
+            }
+            grid.innerHTML = allVideos.map(v => {
+// ... existing code ...
+        function selectVideo(id, forwarded = false) {
+            const vid = getAllVideos().find(v => v.id === id);
+            if (!vid) return;
+            currentActiveVideo = vid;
+// ... existing code ...
+            let itemTitle = 'Материал ТМА';
+            if (kind === 'video') {
+                const v = getAllVideos().find(x => x.id === itemId) || currentActiveVideo;
+                itemTitle = v.title;
+                badgeEl.textContent = action === 'forward' ? 'ПЕРЕСЫЛКА ВИДЕО • © ТМА' : 'ОТПРАВКА ВИДЕО • © ТМА';
+            } else {
+// ... existing code ...
+        function downloadMediaItem(kind, itemId) {
+            if (kind === 'video') {
+                const v = getAllVideos().find(x => x.id === itemId) || currentActiveVideo;
+                const content = [
+// ... existing code ...
